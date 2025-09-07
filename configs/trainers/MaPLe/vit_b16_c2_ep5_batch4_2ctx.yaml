@@ -1,6 +1,7 @@
+
 DATALOADER:
   TRAIN_X:
-    BATCH_SIZE: 4
+    BATCH_SIZE: 32  
   TEST:
     BATCH_SIZE: 100
   NUM_WORKERS: 8
@@ -13,26 +14,80 @@ INPUT:
   TRANSFORMS: ["random_resized_crop", "random_flip", "normalize"]
 
 OPTIM:
-  NAME: "sgd"
-  LR: 0.0035
-  MAX_EPOCH: 5
+  NAME: "adamw"  
+  LR: 0.01  
+  MAX_EPOCH: 8  
   LR_SCHEDULER: "cosine"
-  WARMUP_EPOCH: 1
+  WARMUP_EPOCH: 2  
   WARMUP_TYPE: "constant"
   WARMUP_CONS_LR: 1e-5
-
+  WEIGHT_DECAY: 0.05  
+  ADAM_BETA1: 0.9
+  ADAM_BETA2: 0.98
 TRAIN:
   PRINT_FREQ: 20
-
 MODEL:
   BACKBONE:
     NAME: "ViT-B/16"
-
 TRAINER:
   MAPLE:
     N_CTX: 2
     CTX_INIT: "a photo of a"
     PREC: "fp16"
     PROMPT_DEPTH: 9
-    INIT: True
-    INIT_PROTEXT: "/content/Deep-Project-Phase4/output/experiment/path/CUB200/model-weights-R1"
+    TEXT_SUPERVISION_WEIGHT: 0.5  
+    TEMPERATURE: 0.07  
+    USE_TEXT_SUPERVISION: True
+    TEXT_SUPERVISION_TYPE: "templates"  
+    USE_TEMPLATES: True
+    TEMPLATE_PATH: "templates/CUB200_prompts_full.json"  
+    N_TEMPLATES_PER_CLASS: 5  
+    USE_ATTRIBUTE_DATA: False
+    ATTRIBUTE_PATH: ""  
+    USE_DESCRIPTIONS: False
+    DESCRIPTION_PATH: ""  
+    TEXT_SAMPLING_STRATEGY: "random"  
+    TEXT_DROPOUT_PROB: 0.1  
+    MAIN_LOSS_WEIGHT: 1.0  
+    ADAPTIVE_WEIGHTING: False  
+    FREEZE_TEXT_SUPERVISION_ENCODER: True  
+    TEXT_SUPERVISION_LR_MULTIPLIER: 0.1  
+DATASET:  
+  TEXT_SUPERVISION_SOURCE: "templates"  
+  TEMPLATE_CONFIG:
+    INCLUDE_CLASS_NAME: True
+    INCLUDE_ATTRIBUTES: False
+    TEMPLATE_DIVERSITY: "high"    
+  TEXT_AUGMENTATION:
+    ENABLED: False
+    METHODS: ["synonym_replacement", "paraphrasing"]
+    AUGMENTATION_PROB: 0.3
+
+EVAL:
+  EVAL_MODES: ["standard", "text_supervision"]    
+  USE_TEXT_SUPERVISION_AT_EVAL: False  
+  EVAL_TEXT_SUPERVISION_WEIGHT: 0.0  
+
+LOGGING:
+  LOG_TEXT_SUPERVISION_LOSS: True
+  LOG_LOSS_COMPONENTS: True  
+  WANDB_PROJECT: "maple-protext-hybrid"
+
+EXPERIMENTAL:
+  SHARE_PROMPTS_ACROSS_MODALITIES: True  
+  PROGRESSIVE_TEXT_SUPERVISION: False  
+  PROGRESSIVE_SCHEDULE: "linear"  
+  MULTI_SCALE_TEXT_FEATURES: False    
+  CURRICULUM_LEARNING: False  
+  CURRICULUM_DIFFICULTY_METRIC: "similarity"  
+
+HARDWARE:
+  MIXED_PRECISION: True
+  GRADIENT_CHECKPOINTING: False  
+  COMPILE_MODEL: False  
+
+DEBUG:
+  VISUALIZE_PROMPTS: False  
+  LOG_ATTENTION_WEIGHTS: False  
+  SAVE_TEXT_EMBEDDINGS: False  
+  PROBE_INTERMEDIATE_FEATURES: False  
